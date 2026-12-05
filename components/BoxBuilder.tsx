@@ -34,23 +34,26 @@ export default function BoxBuilder() {
   };
 
   const pick = (id: string) => {
-    const i = slots.indexOf(null);
-    if (i < 0) {
-      setMsg("Your box is full. Tap a cupcake in the box to swap it.");
-      return;
-    }
-    const next = [...slots];
-    next[i] = id;
-    setSlots(next);
+    setSlots((prev) => {
+      const i = prev.indexOf(null);
+      if (i < 0) {
+        setMsg("Your box is full. Tap a cupcake in the box to swap it.");
+        return prev;
+      }
+      const next = [...prev];
+      next[i] = id;
+      return next;
+    });
   };
 
-  const removeAt = (i: number) => {
-    const rest = slots.filter((_, j) => j !== i).filter(Boolean) as string[];
-    setSlots([...rest, ...Array(size.n - rest.length).fill(null)]);
-  };
+  const removeAt = (i: number) =>
+    setSlots((prev) => {
+      const rest = prev.filter((_, j) => j !== i).filter(Boolean) as string[];
+      return [...rest, ...Array(prev.length - rest.length).fill(null)];
+    });
 
   const surprise = () =>
-    setSlots(slots.map((s) => s || FLAVOURS[Math.floor(Math.random() * FLAVOURS.length)].id));
+    setSlots((prev) => prev.map((s) => s || FLAVOURS[Math.floor(Math.random() * FLAVOURS.length)].id));
 
   const add = () => {
     addBox(size.n, size.price, slots as string[]);
